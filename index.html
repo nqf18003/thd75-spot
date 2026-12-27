@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>TH-D75 スポット</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>TH-D75 スポット</h1>
+    <span id="state" role="status">未接続</span>
+  </header>
+
+  <section id="connBox">
+    <div class="row" id="connBtns">
+      <button type="button" id="connSerial">接続</button>
+      <button type="button" id="connUsb">USB でつなぐ</button>
+      <button type="button" id="connDemo" class="sub">デモ</button>
+    </div>
+    <div class="row" id="onBtns" hidden>
+      <button type="button" id="kissExit" class="sub">KISS を終わる</button>
+      <button type="button" id="disc" class="sub">切断</button>
+    </div>
+    <p class="err" id="connErr" role="alert" hidden></p>
+  </section>
+
+  <section>
+    <h2>スポットを送る</h2>
+
+    <h3>山</h3>
+    <div class="chips" id="refChips"></div>
+    <div class="refRow">
+      <input type="text" id="region" aria-label="地域" placeholder="JA/WK" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="7">
+      <span>-</span>
+      <input type="text" id="num" aria-label="山の番号（数字 3 桁）" placeholder="001" inputmode="numeric" autocomplete="off" maxlength="3">
+      <button type="button" id="refSave" class="sub">登録</button>
+    </div>
+
+    <h3>周波数（MHz）とモード</h3>
+    <div class="chips" id="freqChips"></div>
+    <div class="freqRow">
+      <input type="text" id="freq" aria-label="周波数（MHz）" placeholder="433.500" inputmode="decimal" autocomplete="off">
+      <button type="button" id="freqSave" class="sub">登録</button>
+    </div>
+    <div class="modes" id="modes" role="group" aria-label="モード"></div>
+
+    <h3>スポットに載せるコールサイン</h3>
+    <input type="text" id="opCall" aria-label="スポットに載せるコールサイン" placeholder="入れない（例 JA1ABC/3）" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="18">
+    <div class="chips" id="opChips"></div>
+
+    <h3>コメント（なくてもよい）</h3>
+    <input type="text" id="comment" aria-label="コメント" autocomplete="off" spellcheck="false" maxlength="45">
+    <div class="chips" id="cmtChips"></div>
+
+    <p class="pkt" id="spotPrev" aria-live="polite"></p>
+    <button type="button" class="tx" id="spotSend">APRS2SOTA に送信</button>
+    <p class="note" id="spotWhy"></p>
+  </section>
+
+  <section>
+    <h2>送信と返事</h2>
+    <div id="talk"><p class="note">まだありません。</p></div>
+  </section>
+
+  <details>
+    <summary>ほかのメッセージを送る</summary>
+    <label>あて先<input type="text" id="msgTo" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="9"></label>
+    <label>本文<input type="text" id="msgText" autocomplete="off" spellcheck="false" maxlength="67"></label>
+    <div class="chips"><button type="button" id="msgTime">APRS2SOTA に /time（つながるかの試し）</button></div>
+    <button type="button" class="tx" id="msgSend">送信</button>
+    <p class="note" id="msgWhy"></p>
+  </details>
+
+  <details id="setBox">
+    <summary>設定</summary>
+    <label>自分のコールサイン（SSID も。例 JA1ABC-7）<input type="text" id="call" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="9"></label>
+    <label>中継の経路
+      <select id="path">
+        <option value="WIDE1-1">WIDE1-1（1 回中継）</option>
+        <option value="WIDE1-1,WIDE2-1">WIDE1-1,WIDE2-1（2 回中継）</option>
+        <option value="">なし</option>
+      </select></label>
+    <label class="check"><input type="checkbox" id="autoAck"> 自分あてのメッセージに、受け取りの知らせ（ack）を自動で返す（電波が出ます）</label>
+    <p class="note">設定・登録した山・周波数は、この端末の中だけに保存します。</p>
+  </details>
+
+  <details id="howBox">
+    <summary>TH-D75 の準備</summary>
+    <ol>
+      <li>APRS に使うバンドを 144.660 MHz（または 144.640 MHz）の FM にする。</li>
+      <li>メニュー 983（KISS の出力先）を、つなぎ方に合わせて USB か Bluetooth にする。</li>
+      <li>Bluetooth のときは、先に端末の設定で TH-D75 とペアリングする。</li>
+      <li>TH-D75 を KISS モードにする（画面に KISS と出る）。</li>
+      <li>このページで接続する。「聞こえた局」に局が出れば、受信はできています。</li>
+    </ol>
+    <p class="note">KISS モードの間は、本体の APRS（局の一覧・メッセージ・ビーコン）は止まります。終わったら本体を元のモードに戻してください。</p>
+    <p class="note">送信には、APRS2SOTA へのコールサインの登録が必要です。同じスポットは 10 分以内だと出し直されません。</p>
+  </details>
+
+  <details>
+    <summary>聞こえた局（<span id="heardN">0</span>）</summary>
+    <div id="heard"></div>
+  </details>
+
+  <footer class="note">版 <span id="ver"></span></footer>
+</main>
+<script src="kiss.js"></script>
+<script src="link.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
