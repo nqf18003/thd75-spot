@@ -1,7 +1,7 @@
 // 画面。山・周波数を選んでスポットの文を作り、KISS で TH-D75 に渡す。
 'use strict';
 
-const VER = '2026-12-25-2';
+const VER = '2026-12-28-1';
 const $ = (id) => document.getElementById(id);
 const PRE = 'thd75spot.';
 const load = (k, d) => { try { const v = localStorage.getItem(PRE + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -258,6 +258,15 @@ $('kissExit').onclick = async () => {
   try { await link.write(KISS.KISS_EXIT); await new Promise((r) => setTimeout(r, 300)); } catch (e) { /* 切断はする */ }
   await disconnect();
   connErr('KISS を終わる命令を送りました。本体の表示が元に戻ったか、確かめてください。');
+};
+// インストールのボタン。Chrome が「できる」と知らせたときだけ出す（インストール済みなら出ない）
+let instEv = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); instEv = e; $('instBox').hidden = false; });
+window.addEventListener('appinstalled', () => { instEv = null; $('instBox').hidden = true; });
+$('install').onclick = async () => {
+  const e = instEv; if (!e) return;
+  instEv = null; $('instBox').hidden = true;   // 1 つの知らせで聞けるのは 1 回だけ
+  await e.prompt();
 };
 if (!navigator.serial && !navigator.usb) connErr('このブラウザーでは無線機につなげません。Android かパソコンの Chrome で開いてください。');
 document.addEventListener('visibilitychange', () => { if (link && document.visibilityState === 'visible') keepAwake(true); });

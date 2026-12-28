@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>TH-D75 スポット</title>
-<link rel="icon" href="data:,">
+<!-- インストール（ホーム画面にアプリとして追加）用 -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f1f3f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14171a" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -105,6 +109,11 @@
     <summary>聞こえた局（<span id="heardN">0</span>）</summary>
     <div id="heard"></div>
   </details>
+
+  <section id="instBox" hidden>
+    <button type="button" id="install" class="sub">アプリとしてインストール</button>
+    <p class="note">ホーム画面のアイコンから開けるようになります。</p>
+  </section>
 
   <footer class="note">版 <span id="ver"></span></footer>
 </main>
