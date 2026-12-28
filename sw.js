@@ -1,7 +1,7 @@
 // オフライン対応（Service Worker）。このページのファイルだけを端末の中に取っておき、
 // インターネットにつながらないときはそれを使う。外のサイトへは何も送らない・何も取りに行かない。
 // 版を上げたら CACHE の名前も app.js の VER に合わせて変える（古い取り置きを消すため）。
-const CACHE = 'thd75spot-2026-12-28-2';
+const CACHE = 'thd75spot-2026-12-28-3';
 const FILES = ['./', 'index.html', 'style.css', 'kiss.js', 'link.js', 'app.js',
   'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 const WAIT_NET_MS = 3000; // 通信が遅いとき、これ以上待たずに取っておいた物を使う

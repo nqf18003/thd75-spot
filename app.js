@@ -1,7 +1,7 @@
 // 画面。山・周波数を選んでスポットの文を作り、KISS で TH-D75 に渡す。
 'use strict';
 
-const VER = '2026-12-28-2';
+const VER = '2026-12-28-3';
 const $ = (id) => document.getElementById(id);
 const PRE = 'thd75spot.';
 const load = (k, d) => { try { const v = localStorage.getItem(PRE + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -148,7 +148,12 @@ function onFrame(bytes) {
 function onMessage(from, m) {
   const now = new Date();
   let e = talk.find((x) => x.dir === 'from' && x.call === from && x.no === m.no && x.text === m.body && now - x.at < 600000);
-  if (!e) { e = { dir: 'from', at: now, call: from, text: m.body, no: m.no }; talk.unshift(e); showTalk(); }
+  if (!e) {
+    // ack を聞き逃しても返事は届くことがある。5 分以内に送ったいちばん新しいものを「返事が来た」にする
+    const q = talk.find((x) => x.dir === 'to' && x.call === from);
+    if (q && q.state === 'sent' && now - q.at < 300000) q.state = 'answered';
+    e = { dir: 'from', at: now, call: from, text: m.body, no: m.no }; talk.unshift(e); showTalk();
+  }
   if (!m.no || !$('autoAck').checked) return;
   const key = `${from}|${m.no}`;
   if (now - (ackedAt.get(key) || 0) < 20000) return;
@@ -162,7 +167,7 @@ function onMessage(from, m) {
 
 const STATE = {
   sending: ['無線機に渡しています…', ''], sent: ['無線機に渡しました。返事を待っています', ''],
-  acked: ['に届きました', 'ok'], rej: ['相手が受け取りを断りました（rej）', 'ng'], fail: ['送れませんでした', 'ng'],
+  acked: ['に届きました', 'ok'], answered: ['から返事が来ました（上の文を見てください）', 'ok'], rej: ['相手が受け取りを断りました（rej）', 'ng'], fail: ['送れませんでした', 'ng'],
 };
 function showTalk() {
   if (!talk.length) return;
@@ -171,7 +176,7 @@ function showTalk() {
     d.append(el('div', 'head', `${hm(e.at)} ${e.dir === 'to' ? `${e.call} へ` : `${e.call} から`}`), el('div', 'body', e.text));
     if (e.dir === 'from') { if (e.replied) d.append(el('div', 'head', 'ack を返しました')); return d; }
     let [t, c] = STATE[e.state];
-    if (e.state === 'acked') t = `✓ ${e.call} ${t}`;
+    if (e.state === 'acked' || e.state === 'answered') t = `✓ ${e.call} ${t}`;
     if (e.state === 'fail') t += `（${e.err}）`;
     if (e.state === 'sent' && e.digi) t = `${e.digi} が中継しました。返事を待っています`;
     d.append(el('div', `st ${c}`, t));
