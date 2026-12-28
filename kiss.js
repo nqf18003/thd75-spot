@@ -116,7 +116,7 @@
 
   // 送る本文の点検。よければ ''、だめなら理由
   function badText(text) {
-    if (!text) return '本文が空です';
+    if (!text) return '本文を入れてください';
     if (!/^[\x20-\x7E]*$/.test(text) || /[|~{]/.test(text)) return '本文は半角の英数字と記号だけです（| ~ { は使えません）';
     if (text.length > 67) return `本文が長すぎます（${text.length} 文字。67 文字まで）`;
     return '';
@@ -145,7 +145,7 @@
     if (!/^\d+(\.\d+)?$/.test(mhz) || !(Number(mhz) >= 0.1 && Number(mhz) < 300000)) return { err: '周波数を MHz で入れてください（例 433.500）' };
     if (!/^[A-Z0-9]{2,6}$/.test(mode || '')) return { err: 'モードを選んでください' };
     opCall = String(opCall || '').trim().toUpperCase();
-    if (opCall && !opCallOk(opCall)) return { err: 'スポットに載せるコールサインを確かめてください（例 JA1ABC/3。-7 などの SSID は付けません）' };
+    if (opCall && !opCallOk(opCall)) return { err: 'スポットに載せるコールサインを確かめてください（例 JA1ABC/3。-7 などの番号は付けません）' };
     const text = `${ref} ${mhz} ${mode}${opCall ? ' ' + opCall : ''}${comment ? ' ' + comment : ''}`;
     const err = badText(text);
     return err ? { err } : { text };

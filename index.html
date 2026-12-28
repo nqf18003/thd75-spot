@@ -23,11 +23,11 @@
     <div class="row" id="connBtns">
       <button type="button" id="connSerial">接続</button>
       <button type="button" id="connUsb">USB でつなぐ</button>
-      <button type="button" id="connDemo" class="sub">デモ</button>
+      <button type="button" id="connDemo">デモ</button>
     </div>
     <div class="row" id="onBtns" hidden>
-      <button type="button" id="kissExit" class="sub">KISS を終わる</button>
-      <button type="button" id="disc" class="sub">切断</button>
+      <button type="button" id="kissExit">KISS を終わる</button>
+      <button type="button" id="disc">切断</button>
     </div>
     <p class="err" id="connErr" role="alert" hidden></p>
   </section>
@@ -35,30 +35,33 @@
   <section>
     <h2>スポットを送る</h2>
 
+    <p class="note" id="regHint">山と周波数は、「登録」を押しておくと、次からボタンで選べます。</p>
+
     <h3>山</h3>
     <div class="chips" id="refChips"></div>
     <div class="refRow">
       <input type="text" id="region" aria-label="地域" placeholder="JA/WK" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="7">
       <span>-</span>
       <input type="text" id="num" aria-label="山の番号（数字 3 桁）" placeholder="001" inputmode="numeric" autocomplete="off" maxlength="3">
-      <button type="button" id="refSave" class="sub">登録</button>
+      <button type="button" id="refSave">登録</button>
     </div>
 
     <h3>周波数（MHz）とモード</h3>
     <div class="chips" id="freqChips"></div>
     <div class="freqRow">
       <input type="text" id="freq" aria-label="周波数（MHz）" placeholder="433.500" inputmode="decimal" autocomplete="off">
-      <button type="button" id="freqSave" class="sub">登録</button>
+      <button type="button" id="freqSave">登録</button>
     </div>
     <div class="modes" id="modes" role="group" aria-label="モード"></div>
 
-    <h3>スポットに載せるコールサイン</h3>
-    <input type="text" id="opCall" aria-label="スポットに載せるコールサイン" placeholder="入れない（例 JA1ABC/3）" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="18">
-    <div class="chips" id="opChips"></div>
+    <h3>スポットに載せるコールサイン（/3 などを付けるとき）</h3>
+    <input type="text" id="opCall" aria-label="スポットに載せるコールサイン" placeholder="例 JA1ABC/3" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="18">
+    <div class="suffix" id="opChips" role="group" aria-label="コールサインの後ろに付けるもの"></div>
+    <p class="note">/P や /3 は自動では付きません。電波の送信元は「設定」のコールサインのままです。</p>
 
     <h3>コメント（なくてもよい）</h3>
     <input type="text" id="comment" aria-label="コメント" autocomplete="off" spellcheck="false" maxlength="45">
-    <div class="chips" id="cmtChips"></div>
+    <div class="cmts" id="cmtChips" role="group" aria-label="よく使うコメント"></div>
 
     <p class="pkt" id="spotPrev" aria-live="polite"></p>
     <button type="button" class="tx" id="spotSend">APRS2SOTA に送信</button>
@@ -67,42 +70,43 @@
 
   <section>
     <h2>送信と返事</h2>
-    <div id="talk"><p class="note">まだありません。</p></div>
+    <div id="talk"><p class="note">送ったスポットと、APRS2SOTA からの返事がここに出ます。</p></div>
   </section>
 
   <details>
     <summary>ほかのメッセージを送る</summary>
-    <label>あて先<input type="text" id="msgTo" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="9"></label>
-    <label>本文<input type="text" id="msgText" autocomplete="off" spellcheck="false" maxlength="67"></label>
-    <div class="chips"><button type="button" id="msgTime">APRS2SOTA に /time（つながるかの試し）</button></div>
+    <label class="field">あて先<input type="text" id="msgTo" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="9"></label>
+    <label class="field">本文<input type="text" id="msgText" autocomplete="off" spellcheck="false" maxlength="67"></label>
+    <p class="note">/time を送ると、APRS2SOTA が時刻を返します。スポットを載せずに、送信と返事を試せます。</p>
+    <div class="row"><button type="button" id="msgTime">/time を本文に入れる</button></div>
     <button type="button" class="tx" id="msgSend">送信</button>
     <p class="note" id="msgWhy"></p>
   </details>
 
   <details id="setBox">
     <summary>設定</summary>
-    <label>自分のコールサイン（SSID も。例 JA1ABC-7）<input type="text" id="call" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="9"></label>
-    <label>中継の経路
+    <label class="field">自分のコールサイン（電波の送信元。例 JA1ABC-7）<input type="text" id="call" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="9"></label>
+    <label class="field">中継の経路（ふつうは WIDE1-1 のまま）
       <select id="path">
         <option value="WIDE1-1">WIDE1-1（1 回中継）</option>
         <option value="WIDE1-1,WIDE2-1">WIDE1-1,WIDE2-1（2 回中継）</option>
         <option value="">なし</option>
       </select></label>
-    <label class="check"><input type="checkbox" id="autoAck"> 自分あてのメッセージに、受け取りの知らせ（ack）を自動で返す（電波が出ます）</label>
-    <p class="note">設定・登録した山・周波数は、この端末の中だけに保存します。</p>
+    <label class="check"><input type="checkbox" id="autoAck"> 自分あてのメッセージが届いたら、受け取りの知らせ（ack）を自動で送る（電波が出ます）</label>
+    <p class="note">コールサイン・山・周波数などは、このスマホ（パソコン）の中だけに保存します。</p>
   </details>
 
   <details id="howBox">
     <summary>TH-D75 の準備</summary>
     <ol>
-      <li>APRS に使うバンドを 144.660 MHz（または 144.640 MHz）の FM にする。</li>
-      <li>メニュー 983（KISS の出力先）を、つなぎ方に合わせて USB か Bluetooth にする。</li>
-      <li>Bluetooth のときは、先に端末の設定で TH-D75 とペアリングする。</li>
+      <li>メニュー 983（KISS の出力先）を、つなぎ方に合わせて Bluetooth か USB にする。</li>
+      <li>Bluetooth のときは、スマホ（パソコン）の Bluetooth の設定で、TH-D75 とペアリングしておく。</li>
+      <li>APRS に使うバンドを、144.660 MHz か 144.640 MHz の FM にする。</li>
       <li>TH-D75 を KISS モードにする（画面に KISS と出る）。</li>
-      <li>このページで接続する。「聞こえた局」に局が出れば、受信はできています。</li>
+      <li>このページの上のボタンでつなぐ。「聞こえた局」に局が出れば、受信できています。</li>
     </ol>
-    <p class="note">KISS モードの間は、本体の APRS（局の一覧・メッセージ・ビーコン）は止まります。終わったら本体を元のモードに戻してください。</p>
-    <p class="note">送信には、APRS2SOTA へのコールサインの登録が必要です。同じスポットは 10 分以内だと出し直されません。</p>
+    <p class="note">KISS モードの間は、本体の APRS（局の一覧・メッセージ・ビーコン）が止まります。使い終わったら、「KISS を終わる」を押すか本体の操作で、元のモードに戻してください。</p>
+    <p class="note">スポットを載せるには、前もって APRS2SOTA にコールサインを登録しておく必要があります。同じ内容のスポットは、10 分以内に送り直しても載りません。</p>
   </details>
 
   <details>
@@ -111,8 +115,8 @@
   </details>
 
   <section id="instBox" hidden>
-    <button type="button" id="install" class="sub">アプリとしてインストール</button>
-    <p class="note">ホーム画面のアイコンから開けるようになります。</p>
+    <button type="button" class="wide" id="install">アプリとしてインストール</button>
+    <p class="note">ホーム画面のアイコンから開けるようになります。圏外でも使えます。</p>
   </section>
 
   <footer class="note">版 <span id="ver"></span></footer>

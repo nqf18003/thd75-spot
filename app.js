@@ -1,7 +1,7 @@
 // 画面。山・周波数を選んでスポットの文を作り、KISS で TH-D75 に渡す。
 'use strict';
 
-const VER = '2026-12-28-1';
+const VER = '2026-12-28-2';
 const $ = (id) => document.getElementById(id);
 const PRE = 'thd75spot.';
 const load = (k, d) => { try { const v = localStorage.getItem(PRE + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -37,7 +37,7 @@ const opBase = () => { const v = $('opCall').value.trim(); return v ? (KISS.opCa
 function why(p) {
   if (!myCall()) return '「設定」に自分のコールサインを入れてください';
   if (p.err) return p.err;
-  if (!link) return '無線機に接続してください';
+  if (!link) return '画面の上のボタンで、無線機につないでください';
   return '';
 }
 
@@ -73,6 +73,7 @@ function refresh() {
     b.setAttribute('aria-pressed', String(s == null ? !op : !!base && op === KISS.withSuffix(base, s)));
     b.disabled = s != null && !base;
   }
+  $('regHint').hidden = refs.length > 0 && freqs.length > 0;
   $('refSave').disabled = !KISS.REF_RE.test(refNow()) || refs.includes(refNow());
   $('freqSave').disabled = !/^\d+(\.\d+)?$/.test($('freq').value.trim()) || freqs.includes(fNow);
   showSend();
@@ -161,7 +162,7 @@ function onMessage(from, m) {
 
 const STATE = {
   sending: ['無線機に渡しています…', ''], sent: ['無線機に渡しました。返事を待っています', ''],
-  acked: ['✓ 相手に届きました', 'ok'], rej: ['相手が受け取りを断りました（rej）', 'ng'], fail: ['送れませんでした', 'ng'],
+  acked: ['に届きました', 'ok'], rej: ['相手が受け取りを断りました（rej）', 'ng'], fail: ['送れませんでした', 'ng'],
 };
 function showTalk() {
   if (!talk.length) return;
@@ -170,6 +171,7 @@ function showTalk() {
     d.append(el('div', 'head', `${hm(e.at)} ${e.dir === 'to' ? `${e.call} へ` : `${e.call} から`}`), el('div', 'body', e.text));
     if (e.dir === 'from') { if (e.replied) d.append(el('div', 'head', 'ack を返しました')); return d; }
     let [t, c] = STATE[e.state];
+    if (e.state === 'acked') t = `✓ ${e.call} ${t}`;
     if (e.state === 'fail') t += `（${e.err}）`;
     if (e.state === 'sent' && e.digi) t = `${e.digi} が中継しました。返事を待っています`;
     d.append(el('div', `st ${c}`, t));
@@ -233,7 +235,7 @@ $('msgTo').value = SOTA;
 $('modes').append(...MODES.map((m) => { const b = el('button', '', m); b.type = 'button'; b.onclick = () => { mode = m; refresh(); }; return b; }));
 $('cmtChips').append(...COMMENTS.map((c) => { const b = el('button', '', c); b.type = 'button'; b.onclick = () => { $('comment').value = c; refresh(); }; return b; }));
 $('opChips').append(...[null, '', ...SUFFIXES].map((s) => {
-  const b = el('button', '', s == null ? '入れない' : s || '/ なし'); b.type = 'button';
+  const b = el('button', '', s == null ? '指定しない' : s || '/ なし'); b.type = 'button';
   if (s != null) b.dataset.suffix = s;
   b.onclick = () => { $('opCall').value = s == null ? '' : KISS.withSuffix(opBase(), s); refresh(); };
   return b;
